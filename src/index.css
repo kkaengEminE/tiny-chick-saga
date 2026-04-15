@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  color: theme('colors.pastel.ink');
+  background: theme('colors.pastel.sky');
+}
+
+canvas {
+  touch-action: none;
+}
+
+/* Cartoon-style UI card utility */
+@layer components {
+  .toon-card {
+    @apply rounded-2xl border-2 border-pastel-ink/80 bg-pastel-cream/95 shadow-toon;
+  }
+  .toon-slot {
+    @apply relative flex aspect-square items-center justify-center rounded-xl border-2 border-pastel-ink/70 bg-white/80 shadow-[2px_2px_0_0_rgba(58,47,42,0.6)];
+  }
+  .toon-btn {
+    @apply rounded-xl border-2 border-pastel-ink/80 bg-chick-yellow px-4 py-1.5 font-bold text-pastel-ink shadow-toon transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
