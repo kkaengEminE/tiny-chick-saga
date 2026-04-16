@@ -89,8 +89,10 @@ export const useNestStore = create<NestState>((set, get) => ({
 
   isAllBugsMaxed: () => {
     const storage = get().storage;
+    // 테스트용: rarity 2 이상이면 통과 (추후 MAX_RARITY 로 복원)
+    const TARGET_RARITY = 2;
     return ALL_BUG_TYPES.every((t) =>
-      storage.some((s) => s.bugType === t && s.rarity === MAX_RARITY && s.count > 0),
+      storage.some((s) => s.bugType === t && s.rarity >= TARGET_RARITY && s.count > 0),
     );
   },
 

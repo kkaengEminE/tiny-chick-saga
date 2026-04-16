@@ -178,8 +178,9 @@ export function ChickController({
       }
     }
 
-    if (input.wingLTriggered) triggerAttack('wingL');
-    if (input.wingRTriggered) triggerAttack('wingR');
+    // A키 → 오른쪽 날개, D키 → 왼쪽 날개 (플레이어 시점이 아닌 화면 시점 기준)
+    if (input.wingLTriggered) triggerAttack('wingR');
+    if (input.wingRTriggered) triggerAttack('wingL');
     if (input.peckTriggered) {
       triggerAttack('peck');
       const fx = Math.sin(facingYaw.current) * PECK_DASH_IMPULSE;
