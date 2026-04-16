@@ -1,52 +1,56 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, type MutableRefObject } from 'react';
-import type { Vector3 } from 'three';
+import type { Group, Vector3 } from 'three';
 import { ToonMesh } from '@/components/scene/ToonMesh';
-import { LabelBillboard } from '@/components/world/LabelBillboard';
 import { useGameStore } from '@/store/gameStore';
 
 interface ParentBirdsProps {
   nestPosition: [number, number, number];
   playerPosRef: MutableRefObject<Vector3>;
-  attackEventRef: MutableRefObject<{ position: Vector3; time: number } | null>;
 }
 
-const PECK_RADIUS = 2.2;
+const INTERACT_RADIUS = 2.8;
 
-export function ParentBirds({ nestPosition, playerPosRef, attackEventRef }: ParentBirdsProps) {
+export function ParentBirds({ nestPosition, playerPosRef }: ParentBirdsProps) {
   const phase = useGameStore((s) => s.phase);
   const run = useGameStore((s) => s.run);
-  const lastHandledTime = useRef(0);
+  const groupRef = useRef<Group>(null);
+  const fadeT = useRef(0);
 
-  // 부모는 parentsReady 이상에서만 등장 (morph 중에도 잠시 보이나 theEnd 는 가림)
   const visible =
     phase === 'parentsReady' ||
     phase === 'endingSpeech' ||
-    phase === 'endingMorph';
+    phase === 'endingMorph' ||
+    phase === 'theEnd';
 
-  // 위치: 둥지 좌우
   const dadPos: [number, number, number] = [nestPosition[0] - 1.8, nestPosition[1], nestPosition[2] + 0.2];
   const momPos: [number, number, number] = [nestPosition[0] + 1.8, nestPosition[1], nestPosition[2] - 0.2];
 
-  useFrame(() => {
-    if (!visible || phase !== 'parentsReady') return;
-    const evt = attackEventRef.current;
-    if (!evt || evt.time === lastHandledTime.current) return;
-    // player 가 peck (또는 어떤 공격이든) 실행 시, 부모 근처면 엔딩 진입
-    const px = playerPosRef.current.x;
-    const pz = playerPosRef.current.z;
-    const nearDad = (px - dadPos[0]) ** 2 + (pz - dadPos[2]) ** 2 < PECK_RADIUS * PECK_RADIUS;
-    const nearMom = (px - momPos[0]) ** 2 + (pz - momPos[2]) ** 2 < PECK_RADIUS * PECK_RADIUS;
-    if (nearDad || nearMom) {
-      lastHandledTime.current = evt.time;
-      useGameStore.getState().setPhase('endingSpeech');
+  useFrame((_, dt) => {
+    if (!visible) { fadeT.current = 0; return; }
+    const g = groupRef.current;
+    if (!g) return;
+
+    // 서서히 등장 (scale 0→1, 1.2s)
+    fadeT.current = Math.min(1, fadeT.current + dt / 1.2);
+    const s = fadeT.current;
+    g.scale.setScalar(s);
+    g.visible = s > 0.01;
+
+    // 부모 근처 감지 → parentInRange 설정
+    if (phase === 'parentsReady') {
+      const px = playerPosRef.current.x;
+      const pz = playerPosRef.current.z;
+      const nearDad = (px - dadPos[0]) ** 2 + (pz - dadPos[2]) ** 2 < INTERACT_RADIUS * INTERACT_RADIUS;
+      const nearMom = (px - momPos[0]) ** 2 + (pz - momPos[2]) ** 2 < INTERACT_RADIUS * INTERACT_RADIUS;
+      useGameStore.getState().setParentInRange(nearDad || nearMom);
     }
   });
 
   if (!visible) return null;
 
   return (
-    <group>
+    <group ref={groupRef} scale={0}>
       {run === 'chick' ? (
         <>
           <Rooster position={dadPos} />
@@ -107,7 +111,6 @@ function Rooster({ position }: { position: [number, number, number] }) {
       <ToonMesh color="#f5a524" position={[0.18, 0.1, 0]} outline={0.05}>
         <cylinderGeometry args={[0.06, 0.06, 0.25, 8]} />
       </ToonMesh>
-      <LabelBillboard text="아빠 닭" position={[0, 2.2, 0]} />
     </group>
   );
 }
@@ -142,7 +145,6 @@ function Hen({ position }: { position: [number, number, number] }) {
       <ToonMesh color="#f5a524" position={[0.16, 0.1, 0]} outline={0.045}>
         <cylinderGeometry args={[0.05, 0.05, 0.22, 8]} />
       </ToonMesh>
-      <LabelBillboard text="엄마 닭" position={[0, 2.0, 0]} />
     </group>
   );
 }
@@ -187,7 +189,6 @@ function EagleDad({ position }: { position: [number, number, number] }) {
       <ToonMesh color="#f5a524" position={[0.2, 0.12, 0]} outline={0.05}>
         <cylinderGeometry args={[0.07, 0.07, 0.28, 8]} />
       </ToonMesh>
-      <LabelBillboard text="아빠 독수리" position={[0, 2.4, 0]} />
     </group>
   );
 }
@@ -222,7 +223,6 @@ function EagleMom({ position }: { position: [number, number, number] }) {
       <ToonMesh color="#f5a524" position={[0.18, 0.1, 0]} outline={0.05}>
         <cylinderGeometry args={[0.065, 0.065, 0.26, 8]} />
       </ToonMesh>
-      <LabelBillboard text="엄마 독수리" position={[0, 2.3, 0]} />
     </group>
   );
 }

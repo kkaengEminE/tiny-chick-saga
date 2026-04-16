@@ -99,7 +99,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       return {
         hp: Math.max(0, Math.min(s.hpMax, s.hp + hpDelta)),
         mp: Math.min(s.mpMax, s.mp + dt * 0.8),
-        stamina: Math.min(s.staminaMax, s.stamina + dt * (s.isRunning ? -3 : 2)),
+        stamina: Math.min(s.staminaMax, s.stamina + dt * 2),
       };
     }),
 

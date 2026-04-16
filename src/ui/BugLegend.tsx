@@ -28,7 +28,7 @@ function MiniScene({ children, zoom = 38 }: { children: ReactNode; zoom?: number
 function AntIcon() {
   const c = BUG_DEFS.ant.color;
   return (
-    <MiniScene>
+    <MiniScene zoom={34}>
       <ToonMesh color={c} position={[0, 0, 0]} outline={0.03}>
         <sphereGeometry args={[0.32, 12, 10]} />
       </ToonMesh>
@@ -45,7 +45,7 @@ function AntIcon() {
 function SpiderIcon() {
   const c = BUG_DEFS.spider.color;
   return (
-    <MiniScene zoom={30}>
+    <MiniScene zoom={25}>
       <ToonMesh color={c} position={[0, 0.05, 0]} outline={0.035}>
         <sphereGeometry args={[0.45, 14, 12]} />
       </ToonMesh>
@@ -110,7 +110,7 @@ function ButterflyIcon() {
 
 function NestIcon() {
   return (
-    <MiniScene>
+    <MiniScene zoom={32}>
       <ToonMesh color="#a77148" position={[0, 0.1, 0]} outline={0.05}>
         <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
       </ToonMesh>
@@ -126,7 +126,7 @@ function NestIcon() {
 
 function TreeIcon() {
   return (
-    <MiniScene zoom={28}>
+    <MiniScene zoom={24}>
       <ToonMesh color="#7a4a2e" position={[0, 0.1, 0]} outline={0.03}>
         <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
       </ToonMesh>
@@ -139,7 +139,7 @@ function TreeIcon() {
 
 function StoneIcon() {
   return (
-    <MiniScene>
+    <MiniScene zoom={32}>
       <ToonMesh color="#b6b1a9" outline={0.04}>
         <dodecahedronGeometry args={[0.4, 0]} />
       </ToonMesh>

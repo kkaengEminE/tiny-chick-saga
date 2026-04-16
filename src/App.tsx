@@ -35,13 +35,19 @@ export default function App() {
   const phase = useGameStore((s) => s.phase);
   const run = useGameStore((s) => s.run);
 
-  // 합성 완료 감지 → parentsReady 로 전이
+  // 합성 완료 감지 → 보관함 닫을 때 parentsReady 로 전이
   useEffect(() => {
-    const unsub = useNestStore.subscribe(() => {
-      const cur = useGameStore.getState().phase;
-      if (cur !== 'playing') return;
-      if (useNestStore.getState().isAllBugsMaxed()) {
-        useGameStore.getState().setPhase('parentsReady');
+    const unsub = useGameStore.subscribe((state, prev) => {
+      if (
+        state.uiMode === 'game' &&
+        prev.uiMode !== 'game' &&
+        state.phase === 'playing' &&
+        useNestStore.getState().isAllBugsMaxed()
+      ) {
+        // 약간의 딜레이 후 부모 등장
+        window.setTimeout(() => {
+          useGameStore.getState().setPhase('parentsReady');
+        }, 600);
       }
     });
     return () => unsub();
@@ -65,7 +71,6 @@ export default function App() {
             <ParentBirds
               nestPosition={NEST_POS}
               playerPosRef={playerPosRef}
-              attackEventRef={attackEventRef}
             />
             <ChickController
               key={run}

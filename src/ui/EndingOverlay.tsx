@@ -9,7 +9,6 @@ export function EndingOverlay() {
   const run = useGameStore((s) => s.run);
 
   if (phase === 'endingSpeech') return <SpeechBubble run={run} />;
-  if (phase === 'endingMorph') return <MorphFlash />;
   if (phase === 'theEnd') return <TheEndScreen run={run} />;
   if (phase === 'dreamDissolve') return <DreamDissolve />;
   return null;
@@ -18,12 +17,27 @@ export function EndingOverlay() {
 function SpeechBubble({ run }: { run: 'chick' | 'eagle' }) {
   const setPhase = useGameStore((s) => s.setPhase);
   const text = run === 'eagle' ? '아주 잘했다' : '잘 했다';
+  const [opacity, setOpacity] = useState(0);
+
   useEffect(() => {
-    const t = window.setTimeout(() => setPhase('endingMorph'), 1800);
-    return () => window.clearTimeout(t);
+    // 서서히 등장
+    const fadeIn = window.setTimeout(() => setOpacity(1), 50);
+    // 2초 유지 후 서서히 사라짐
+    const fadeOut = window.setTimeout(() => setOpacity(0), 2200);
+    // 사라진 후 theEnd 로 전이
+    const done = window.setTimeout(() => setPhase('theEnd'), 3200);
+    return () => {
+      window.clearTimeout(fadeIn);
+      window.clearTimeout(fadeOut);
+      window.clearTimeout(done);
+    };
   }, [setPhase]);
+
   return (
-    <div className="pointer-events-none absolute left-1/2 top-1/4 z-30 -translate-x-1/2">
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/4 z-30 -translate-x-1/2 transition-opacity duration-700"
+      style={{ opacity }}
+    >
       <div className="relative rounded-3xl border-2 border-pastel-ink bg-white px-8 py-4 shadow-toon">
         <div className="text-2xl font-extrabold text-pastel-ink">{text}</div>
         <div className="absolute -bottom-3 left-1/2 h-6 w-6 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-pastel-ink bg-white" />
@@ -32,31 +46,16 @@ function SpeechBubble({ run }: { run: 'chick' | 'eagle' }) {
   );
 }
 
-function MorphFlash() {
-  const setPhase = useGameStore((s) => s.setPhase);
-  const [opacity, setOpacity] = useState(0);
-  useEffect(() => {
-    // flash in then fade out, then move to theEnd
-    const raf1 = window.setTimeout(() => setOpacity(0.95), 50);
-    const raf2 = window.setTimeout(() => setOpacity(0), 800);
-    const done = window.setTimeout(() => setPhase('theEnd'), 3500);
-    return () => {
-      window.clearTimeout(raf1);
-      window.clearTimeout(raf2);
-      window.clearTimeout(done);
-    };
-  }, [setPhase]);
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 z-30 bg-white transition-opacity duration-700"
-      style={{ opacity }}
-    />
-  );
-}
-
 function TheEndScreen({ run }: { run: 'chick' | 'eagle' }) {
   const softResetToEagleRun = useGameStore((s) => s.softResetToEagleRun);
   const setPhase = useGameStore((s) => s.setPhase);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    // 살짝 딜레이 후 다시하기 등장
+    const t = window.setTimeout(() => setShow(true), 400);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const onRestart = () => {
     usePlayerStore.getState().reset();
@@ -74,9 +73,15 @@ function TheEndScreen({ run }: { run: 'chick' | 'eagle' }) {
       <div className="font-script text-7xl text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.6)]">
         The End
       </div>
-      <button className="toon-btn mt-10 px-8 py-2 text-lg" onClick={onRestart}>
-        다시 하기
-      </button>
+      {show && (
+        <button
+          className="toon-btn mt-10 animate-[fadein_0.5s_ease-out] px-8 py-2 text-lg"
+          onClick={onRestart}
+        >
+          다시 하기
+        </button>
+      )}
+      <style>{`@keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }`}</style>
     </div>
   );
 }

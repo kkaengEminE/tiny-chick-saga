@@ -20,6 +20,7 @@ export function HUD() {
   const { level, hp, hpMax, mp, mpMax, stamina, staminaMax, xp, xpToNext, isRunning, poisonedUntil } =
     usePlayerStore();
   const nestInRange = useGameStore((s) => s.nestInRange);
+  const parentInRange = useGameStore((s) => s.parentInRange);
   const phase = useGameStore((s) => s.phase);
   const now = performance.now();
   const poisoned = poisonedUntil > now;
@@ -50,6 +51,12 @@ export function HUD() {
         )}
       </div>
 
+      {/* 부모 대화 토스트 */}
+      {parentInRange && phase === 'parentsReady' && (
+        <div className="toon-card pointer-events-auto absolute bottom-28 left-1/2 -translate-x-1/2 px-6 py-2 text-sm font-bold sm:bottom-8">
+          <kbd className="rounded bg-chick-yellow px-2 py-0.5 text-pastel-ink shadow-toon">F</kbd> 눌러 말 걸기
+        </div>
+      )}
       {/* 둥지 안내 토스트 */}
       {nestInRange && phase === 'playing' && (
         <div className="toon-card pointer-events-auto absolute bottom-28 left-1/2 -translate-x-1/2 px-6 py-2 text-sm font-bold sm:bottom-8">

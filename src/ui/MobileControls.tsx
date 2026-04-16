@@ -61,12 +61,15 @@ export function MobileControls({ inputRef }: MobileControlsProps) {
           <ActionBtn
             color="#fde68a"
             onTap={() => {
-              if (useGameStore.getState().nestInRange) {
-                useGameStore.getState().setUiMode('nest');
+              const gs = useGameStore.getState();
+              if (gs.phase === 'parentsReady' && gs.parentInRange) {
+                gs.setPhase('endingSpeech');
+              } else if (gs.nestInRange) {
+                gs.setUiMode('nest');
               }
             }}
           >
-            둥지
+            대화
           </ActionBtn>
         </div>
       </div>

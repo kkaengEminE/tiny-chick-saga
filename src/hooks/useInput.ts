@@ -87,10 +87,13 @@ export function useInput(): MutableRefObject<InputState> {
         return;
       }
 
-      // 둥지 상호작용
+      // 상호작용 (F) — 부모 닭 대화 우선, 아니면 둥지
       if (matches(e.code, CONTROLS.interact) && !e.repeat) {
-        if (useGameStore.getState().nestInRange) {
-          useGameStore.getState().setUiMode('nest');
+        const gs = useGameStore.getState();
+        if (gs.phase === 'parentsReady' && gs.parentInRange) {
+          gs.setPhase('endingSpeech');
+        } else if (gs.nestInRange) {
+          gs.setUiMode('nest');
         }
         return;
       }

@@ -9,6 +9,12 @@ const TREES: { position: [number, number, number]; scale: number; hue: string }[
   { position: [-6, 0, -7], scale: 1.0, hue: '#74c26a' },
   { position: [11, 0, -4], scale: 1.2, hue: '#6cc067' },
   { position: [-12, 0, -2], scale: 0.85, hue: '#82d174' },
+  { position: [15, 0, 8], scale: 1.0, hue: '#78c46f' },
+  { position: [-4, 0, -14], scale: 1.15, hue: '#68b85e' },
+  { position: [18, 0, -10], scale: 0.9, hue: '#8ad478' },
+  { position: [-15, 0, 12], scale: 1.25, hue: '#6fbf6a' },
+  { position: [8, 0, -16], scale: 0.8, hue: '#74c26a' },
+  { position: [-18, 0, -10], scale: 1.1, hue: '#5fb260' },
 ];
 
 const STONES: { position: [number, number, number]; scale: number }[] = [
@@ -16,6 +22,12 @@ const STONES: { position: [number, number, number]; scale: number }[] = [
   { position: [-3, 0, 5], scale: 0.6 },
   { position: [9, 0, 6], scale: 1.0 },
   { position: [-10, 0, 7], scale: 0.7 },
+  { position: [14, 0, -7], scale: 0.65 },
+  { position: [-7, 0, -12], scale: 0.85 },
+  { position: [16, 0, 3], scale: 0.55 },
+  { position: [-14, 0, -5], scale: 0.9 },
+  { position: [5, 0, 14], scale: 0.75 },
+  { position: [-16, 0, 8], scale: 0.6 },
 ];
 
 function Tree({ position, scale, hue }: (typeof TREES)[number]) {
