@@ -7,13 +7,13 @@ import { ToonMesh } from '@/components/scene/ToonMesh';
 
 /* ─── 3D 미니 아이콘 ─── */
 
-function MiniScene({ children }: { children: ReactNode }) {
+function MiniScene({ children, zoom = 38 }: { children: ReactNode; zoom?: number }) {
   return (
     <Canvas
       frameloop="demand"
       orthographic
-      camera={{ position: [2, 2, 2], zoom: 70, near: 0.1, far: 20 }}
-      style={{ width: 36, height: 36 }}
+      camera={{ position: [2, 2, 2], zoom, near: 0.1, far: 20 }}
+      style={{ width: 28, height: 28 }}
       gl={{ alpha: true, antialias: true }}
     >
       <ambientLight intensity={1.2} />
@@ -45,7 +45,7 @@ function AntIcon() {
 function SpiderIcon() {
   const c = BUG_DEFS.spider.color;
   return (
-    <MiniScene>
+    <MiniScene zoom={30}>
       <ToonMesh color={c} position={[0, 0.05, 0]} outline={0.035}>
         <sphereGeometry args={[0.45, 14, 12]} />
       </ToonMesh>
@@ -94,7 +94,7 @@ function LadybugIcon() {
 function ButterflyIcon() {
   const c = BUG_DEFS.butterfly.color;
   return (
-    <MiniScene>
+    <MiniScene zoom={32}>
       <ToonMesh color="#5a4637" position={[0, 0, 0]} outline={0.025}>
         <sphereGeometry args={[0.12, 10, 8]} />
       </ToonMesh>
@@ -126,7 +126,7 @@ function NestIcon() {
 
 function TreeIcon() {
   return (
-    <MiniScene>
+    <MiniScene zoom={28}>
       <ToonMesh color="#7a4a2e" position={[0, 0.1, 0]} outline={0.03}>
         <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
       </ToonMesh>
