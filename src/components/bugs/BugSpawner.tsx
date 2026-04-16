@@ -46,7 +46,7 @@ export function BugSpawner({ attackEventRef }: BugSpawnerProps) {
         if (missing <= 0) return cur;
         return [...cur, ...Array.from({ length: missing }, randomSpawn)];
       });
-    }, 5000);
+    }, 3500);
     return () => window.clearInterval(timer);
   }, []);
 

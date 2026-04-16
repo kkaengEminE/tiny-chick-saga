@@ -4,7 +4,7 @@ import type { Mesh } from 'three';
 import { useGameStore } from '@/store/gameStore';
 
 // 콧방울 1회 주기 (ms)
-const BUBBLE_MS = 700;
+const BUBBLE_MS = 500;
 // 총 2회 반복 후 깨기
 const TOTAL_MS = BUBBLE_MS * 2 + 200;
 
