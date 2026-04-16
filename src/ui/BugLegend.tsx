@@ -1,91 +1,199 @@
+import { Canvas } from '@react-three/fiber';
+import { type ReactNode, Suspense } from 'react';
 import { BUG_DEFS } from '@/config/bugs';
+import type { BugType } from '@/types/game';
 import { useGameStore } from '@/store/gameStore';
+import { ToonMesh } from '@/components/scene/ToonMesh';
 
-interface Swatch {
-  label: string;
-  color: string;
-  shape?: 'sphere' | 'dome' | 'butterfly' | 'cup' | 'tree' | 'rock';
+/* ─── 3D 미니 아이콘 ─── */
+
+function MiniScene({ children }: { children: ReactNode }) {
+  return (
+    <Canvas
+      frameloop="demand"
+      orthographic
+      camera={{ position: [2, 2, 2], zoom: 70, near: 0.1, far: 20 }}
+      style={{ width: 36, height: 36 }}
+      gl={{ alpha: true, antialias: true }}
+    >
+      <ambientLight intensity={1.2} />
+      <directionalLight position={[3, 5, 4]} intensity={0.8} />
+      <Suspense fallback={null}>
+        <group rotation={[0, -0.5, 0]}>{children}</group>
+      </Suspense>
+    </Canvas>
+  );
 }
 
-const ENTRIES: Swatch[] = [
-  { label: BUG_DEFS.ant.label, color: BUG_DEFS.ant.color, shape: 'sphere' },
-  { label: BUG_DEFS.spider.label, color: BUG_DEFS.spider.color, shape: 'sphere' },
-  { label: BUG_DEFS.ladybug.label, color: BUG_DEFS.ladybug.color, shape: 'dome' },
-  { label: BUG_DEFS.butterfly.label, color: BUG_DEFS.butterfly.color, shape: 'butterfly' },
-  { label: '둥지', color: '#a77148', shape: 'cup' },
-  { label: '나무', color: '#6fbf6a', shape: 'tree' },
-  { label: '돌', color: '#b6b1a9', shape: 'rock' },
+function AntIcon() {
+  const c = BUG_DEFS.ant.color;
+  return (
+    <MiniScene>
+      <ToonMesh color={c} position={[0, 0, 0]} outline={0.03}>
+        <sphereGeometry args={[0.32, 12, 10]} />
+      </ToonMesh>
+      <ToonMesh color={c} position={[0, 0, 0.35]} outline={0.03}>
+        <sphereGeometry args={[0.22, 12, 10]} />
+      </ToonMesh>
+      <ToonMesh color={c} position={[0, 0, -0.35]} outline={0.03}>
+        <sphereGeometry args={[0.28, 12, 10]} />
+      </ToonMesh>
+    </MiniScene>
+  );
+}
+
+function SpiderIcon() {
+  const c = BUG_DEFS.spider.color;
+  return (
+    <MiniScene>
+      <ToonMesh color={c} position={[0, 0.05, 0]} outline={0.035}>
+        <sphereGeometry args={[0.45, 14, 12]} />
+      </ToonMesh>
+      {Array.from({ length: 8 }).map((_, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return (
+          <ToonMesh
+            key={i}
+            color="#1f1325"
+            position={[Math.cos(a) * 0.45, -0.05, Math.sin(a) * 0.45]}
+            rotation={[0, 0, Math.PI / 4]}
+            outline={0.02}
+          >
+            <cylinderGeometry args={[0.035, 0.035, 0.4, 6]} />
+          </ToonMesh>
+        );
+      })}
+    </MiniScene>
+  );
+}
+
+function LadybugIcon() {
+  const c = BUG_DEFS.ladybug.color;
+  return (
+    <MiniScene>
+      <ToonMesh color={c} position={[0, 0, 0]} outline={0.035}>
+        <sphereGeometry args={[0.38, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      </ToonMesh>
+      <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.38, 20]} />
+        <meshBasicMaterial color="#241a16" />
+      </mesh>
+      {[
+        [0.15, 0.22, 0.1],
+        [-0.15, 0.22, -0.05],
+      ].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <sphereGeometry args={[0.05, 8, 6]} />
+          <meshBasicMaterial color="#241a16" />
+        </mesh>
+      ))}
+    </MiniScene>
+  );
+}
+
+function ButterflyIcon() {
+  const c = BUG_DEFS.butterfly.color;
+  return (
+    <MiniScene>
+      <ToonMesh color="#5a4637" position={[0, 0, 0]} outline={0.025}>
+        <sphereGeometry args={[0.12, 10, 8]} />
+      </ToonMesh>
+      <ToonMesh color={c} position={[0.35, 0.03, 0]} rotation={[0, 0, 0.3]} outline={0.03}>
+        <boxGeometry args={[0.55, 0.02, 0.5]} />
+      </ToonMesh>
+      <ToonMesh color={c} position={[-0.35, 0.03, 0]} rotation={[0, 0, -0.3]} outline={0.03}>
+        <boxGeometry args={[0.55, 0.02, 0.5]} />
+      </ToonMesh>
+    </MiniScene>
+  );
+}
+
+function NestIcon() {
+  return (
+    <MiniScene>
+      <ToonMesh color="#a77148" position={[0, 0.1, 0]} outline={0.05}>
+        <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
+      </ToonMesh>
+      <ToonMesh color="#fff4dd" position={[0.15, 0.4, 0.05]} outline={0.02}>
+        <sphereGeometry args={[0.15, 10, 8]} />
+      </ToonMesh>
+      <ToonMesh color="#fff4dd" position={[-0.15, 0.4, -0.05]} outline={0.02}>
+        <sphereGeometry args={[0.15, 10, 8]} />
+      </ToonMesh>
+    </MiniScene>
+  );
+}
+
+function TreeIcon() {
+  return (
+    <MiniScene>
+      <ToonMesh color="#7a4a2e" position={[0, 0.1, 0]} outline={0.03}>
+        <cylinderGeometry args={[0.1, 0.14, 0.7, 8]} />
+      </ToonMesh>
+      <ToonMesh color="#6fbf6a" position={[0, 0.6, 0]} outline={0.04}>
+        <sphereGeometry args={[0.45, 12, 10]} />
+      </ToonMesh>
+    </MiniScene>
+  );
+}
+
+function StoneIcon() {
+  return (
+    <MiniScene>
+      <ToonMesh color="#b6b1a9" outline={0.04}>
+        <dodecahedronGeometry args={[0.4, 0]} />
+      </ToonMesh>
+    </MiniScene>
+  );
+}
+
+const BUG_ICONS: Record<BugType, () => JSX.Element> = {
+  ant: AntIcon,
+  spider: SpiderIcon,
+  ladybug: LadybugIcon,
+  butterfly: ButterflyIcon,
+};
+
+const WORLD_ENTRIES: { label: string; Icon: () => JSX.Element }[] = [
+  { label: '둥지', Icon: NestIcon },
+  { label: '나무', Icon: TreeIcon },
+  { label: '돌', Icon: StoneIcon },
 ];
 
-function Icon({ color, shape }: Pick<Swatch, 'color' | 'shape'>) {
-  const base = 'h-5 w-5 border border-pastel-ink/70';
-  switch (shape) {
-    case 'dome':
-      return (
-        <div
-          className={`${base} rounded-t-full rounded-b-none`}
-          style={{ background: color }}
-        />
-      );
-    case 'butterfly':
-      return (
-        <div className="relative h-5 w-5">
-          <div
-            className="absolute left-0 top-0.5 h-4 w-2.5 rounded-l-full border border-pastel-ink/70"
-            style={{ background: color }}
-          />
-          <div
-            className="absolute right-0 top-0.5 h-4 w-2.5 rounded-r-full border border-pastel-ink/70"
-            style={{ background: color }}
-          />
-        </div>
-      );
-    case 'cup':
-      return (
-        <div
-          className={`${base} rounded-b-lg rounded-t-sm`}
-          style={{ background: color }}
-        />
-      );
-    case 'tree':
-      return (
-        <div className="relative h-5 w-5">
-          <div
-            className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full border border-pastel-ink/70"
-            style={{ background: color }}
-          />
-          <div className="absolute bottom-0 left-1/2 h-2 w-1 -translate-x-1/2 border border-pastel-ink/70 bg-[#7a4a2e]" />
-        </div>
-      );
-    case 'rock':
-      return (
-        <div
-          className={`${base} rounded-md`}
-          style={{
-            background: color,
-            clipPath: 'polygon(20% 80%, 0% 40%, 30% 10%, 70% 0%, 100% 40%, 85% 85%, 50% 100%)',
-          }}
-        />
-      );
-    default:
-      return (
-        <div className={`${base} rounded-full`} style={{ background: color }} />
-      );
-  }
-}
+/* ─── 메인 ─── */
 
 export function BugLegend() {
   const phase = useGameStore((s) => s.phase);
   if (phase !== 'playing' && phase !== 'parentsReady' && phase !== 'endingSpeech') return null;
 
   return (
-    <div className="toon-card pointer-events-auto absolute right-4 top-4 z-20 grid grid-cols-2 gap-x-3 gap-y-1 px-3 py-2 text-xs">
-      {ENTRIES.map((e) => (
-        <div key={e.label} className="flex items-center gap-1.5">
-          <Icon color={e.color} shape={e.shape} />
-          <span className="font-bold text-pastel-ink/80">{e.label}</span>
-        </div>
-      ))}
+    <div className="pointer-events-auto absolute right-4 top-4 z-20 flex flex-col gap-2">
+      {/* 벌레 + 오브젝트 범례 */}
+      <div className="toon-card grid grid-cols-2 gap-x-2 gap-y-0.5 px-2 py-2 text-xs">
+        {(Object.keys(BUG_ICONS) as BugType[]).map((t) => {
+          const Icon = BUG_ICONS[t];
+          return (
+            <div key={t} className="flex items-center gap-1">
+              <Icon />
+              <span className="font-bold text-pastel-ink/80">{BUG_DEFS[t].label}</span>
+            </div>
+          );
+        })}
+        {WORLD_ENTRIES.map((e) => (
+          <div key={e.label} className="flex items-center gap-1">
+            <e.Icon />
+            <span className="font-bold text-pastel-ink/80">{e.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* 조작 힌트 */}
+      <div className="toon-card px-3 py-2 text-xs leading-5">
+        <div><b>↑↓←→</b> 이동 · <b>Space</b> 점프</div>
+        <div><b>A / D</b> 날개 · <b>S</b> 부리 찍기</div>
+        <div><b>Shift</b> 회피 · <b>R</b> 달리기</div>
+        <div><b>C</b> 스탯 · <b>I</b> 가방 · <b>F</b> 둥지</div>
+      </div>
     </div>
   );
 }

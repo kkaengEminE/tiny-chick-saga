@@ -30,7 +30,7 @@ export function HUD() {
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       {/* 좌상단 상태 바 */}
-      <div className="toon-card pointer-events-auto absolute left-4 top-14 flex flex-col gap-1.5 px-4 py-3">
+      <div className="toon-card pointer-events-auto absolute left-4 top-[52px] flex flex-col gap-1.5 px-4 py-3">
         <div className="flex items-center gap-2 pb-1 text-base font-extrabold">
           <span className="rounded-md bg-chick-yellow px-2 py-0.5 text-pastel-ink shadow-toon">Lv {level}</span>
         </div>
