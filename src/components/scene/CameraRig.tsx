@@ -2,8 +2,6 @@ import { OrthographicCamera } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useRef, type MutableRefObject } from 'react';
 import { Group, Vector3 } from 'three';
-import type { InputState } from '@/hooks/useInput';
-import { useCameraRotation } from '@/hooks/useCameraRotation';
 
 const CAMERA_OFFSET: [number, number, number] = [20, 20, 20];
 const CAMERA_FRUSTUM = 14;
@@ -11,14 +9,13 @@ const CAMERA_FRUSTUM = 14;
 interface CameraRigProps {
   /** 카메라가 따라갈 목표(플레이어) 위치 ref */
   targetRef: MutableRefObject<Vector3>;
-  inputRef: MutableRefObject<InputState>;
-  /** 카메라 Y축 회전(rad). Q/E 로 갱신되고 이동 벡터 변환에 쓰임 */
-  yawRef: MutableRefObject<number>;
 }
 
-export function CameraRig({ targetRef, inputRef, yawRef }: CameraRigProps) {
+/**
+ * 고정 아이소메트릭 오쏘 카메라. 회전 없음 — 스크린-상대 입력과 짝을 이룬다.
+ */
+export function CameraRig({ targetRef }: CameraRigProps) {
   const groupRef = useRef<Group>(null);
-  useCameraRotation(groupRef, inputRef, yawRef);
   const { size } = useThree();
 
   useFrame(() => {

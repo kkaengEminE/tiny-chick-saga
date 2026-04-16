@@ -3,12 +3,18 @@ import type { PlayerStats } from '@/types/game';
 
 interface PlayerState extends PlayerStats {
   isRunning: boolean;
+  /** 독 상태 해제 예정 시각 (performance.now() ms 기준). 0 이면 비-독. */
+  poisonedUntil: number;
   toggleRun: () => void;
+  setRunning: (running: boolean) => void;
   gainXp: (amount: number) => void;
   damage: (amount: number) => void;
   heal: (amount: number) => void;
   spendStamina: (amount: number) => boolean;
+  applyPoison: (seconds: number) => void;
+  isPoisoned: () => boolean;
   tick: (dt: number) => void;
+  reset: () => void;
 }
 
 const INITIAL: PlayerStats = {
@@ -29,8 +35,10 @@ const INITIAL: PlayerStats = {
 export const usePlayerStore = create<PlayerState>((set, get) => ({
   ...INITIAL,
   isRunning: false,
+  poisonedUntil: 0,
 
   toggleRun: () => set((s) => ({ isRunning: !s.isRunning })),
+  setRunning: (running) => set({ isRunning: running }),
 
   gainXp: (amount) =>
     set((s) => {
@@ -59,17 +67,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         hpMax,
         mpMax,
         staminaMax,
-        hp: hpMax, // 레벨업 시 전부 회복 (단순화)
+        hp: hpMax,
         mp: mpMax,
         stamina: staminaMax,
       };
     }),
 
-  damage: (amount) =>
-    set((s) => ({ hp: Math.max(0, s.hp - amount) })),
+  damage: (amount) => set((s) => ({ hp: Math.max(0, s.hp - amount) })),
 
-  heal: (amount) =>
-    set((s) => ({ hp: Math.min(s.hpMax, s.hp + amount) })),
+  heal: (amount) => set((s) => ({ hp: Math.min(s.hpMax, s.hp + amount) })),
 
   spendStamina: (amount) => {
     const cur = get().stamina;
@@ -78,13 +84,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     return true;
   },
 
+  applyPoison: (seconds) => {
+    const until = performance.now() + seconds * 1000;
+    set((s) => ({ poisonedUntil: Math.max(s.poisonedUntil, until) }));
+  },
+
+  isPoisoned: () => get().poisonedUntil > performance.now(),
+
   tick: (dt) =>
-    set((s) => ({
-      hp: Math.min(s.hpMax, s.hp + dt * 0.5),
-      mp: Math.min(s.mpMax, s.mp + dt * 0.8),
-      stamina: Math.min(
-        s.staminaMax,
-        s.stamina + dt * (s.isRunning ? -3 : 2),
-      ),
-    })),
+    set((s) => {
+      const poisoned = s.poisonedUntil > performance.now();
+      // 독 상태면 회복 대신 손실
+      const hpDelta = poisoned ? -1.8 * dt : 0.5 * dt;
+      return {
+        hp: Math.max(0, Math.min(s.hpMax, s.hp + hpDelta)),
+        mp: Math.min(s.mpMax, s.mp + dt * 0.8),
+        stamina: Math.min(s.staminaMax, s.stamina + dt * (s.isRunning ? -3 : 2)),
+      };
+    }),
+
+  reset: () => set({ ...INITIAL, isRunning: false, poisonedUntil: 0 }),
 }));

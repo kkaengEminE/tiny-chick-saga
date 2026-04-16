@@ -9,13 +9,12 @@ export interface InputState {
   back: boolean;
   left: boolean;
   right: boolean;
-  camLeft: boolean;
-  camRight: boolean;
   // 엣지 트리거 (눌린 순간 1프레임만 true)
   jumpRequested: boolean;
   wingLTriggered: boolean;
   wingRTriggered: boolean;
   peckTriggered: boolean;
+  evadeTriggered: boolean;
   consumeTriggers: () => void;
 }
 
@@ -33,17 +32,17 @@ export function useInput(): MutableRefObject<InputState> {
     back: false,
     left: false,
     right: false,
-    camLeft: false,
-    camRight: false,
     jumpRequested: false,
     wingLTriggered: false,
     wingRTriggered: false,
     peckTriggered: false,
+    evadeTriggered: false,
     consumeTriggers() {
       this.jumpRequested = false;
       this.wingLTriggered = false;
       this.wingRTriggered = false;
       this.peckTriggered = false;
+      this.evadeTriggered = false;
     },
   });
 
@@ -51,7 +50,7 @@ export function useInput(): MutableRefObject<InputState> {
     const s = stateRef.current;
 
     function applyMovement(code: string, pressed: boolean) {
-      const keys: ControlKey[] = ['forward', 'back', 'left', 'right', 'camLeft', 'camRight'];
+      const keys: ControlKey[] = ['forward', 'back', 'left', 'right'];
       for (const k of keys) {
         if (matches(code, CONTROLS[k])) {
           (s as unknown as Record<ControlKey, boolean>)[k] = pressed;
@@ -60,24 +59,26 @@ export function useInput(): MutableRefObject<InputState> {
     }
 
     function onKeyDown(e: KeyboardEvent) {
-      // 모든 키 입력은 기본 스크롤 등 방지
-      if (e.code === 'Space') e.preventDefault();
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
 
-      // UI 토글 키는 UI 상태와 무관하게 동작
-      if (matches(e.code, CONTROLS.status)) {
-        useGameStore.getState().toggleUiMode('status');
-        return;
-      }
-      if (matches(e.code, CONTROLS.inventory)) {
-        useGameStore.getState().toggleUiMode('inventory');
-        return;
-      }
-      if (matches(e.code, CONTROLS.close)) {
-        useGameStore.getState().setUiMode('game');
-        return;
+      // UI 토글 키는 UI 상태와 무관하게 동작 (단, 타이틀/엔딩에서는 무시)
+      const phase = useGameStore.getState().phase;
+      if (phase === 'playing' || useGameStore.getState().uiMode !== 'game') {
+        if (matches(e.code, CONTROLS.status)) {
+          useGameStore.getState().toggleUiMode('status');
+          return;
+        }
+        if (matches(e.code, CONTROLS.inventory)) {
+          useGameStore.getState().toggleUiMode('inventory');
+          return;
+        }
+        if (matches(e.code, CONTROLS.close)) {
+          useGameStore.getState().setUiMode('game');
+          return;
+        }
       }
 
-      // UI 가 열려 있을 땐 게임 조작 입력 무시
+      // UI 가 열려 있거나 타이틀·엔딩이면 게임 조작 입력 무시
       if (!isGameInputActive()) return;
 
       // 달리기 토글
@@ -98,6 +99,7 @@ export function useInput(): MutableRefObject<InputState> {
 
       if (!e.repeat) {
         if (matches(e.code, CONTROLS.jump)) s.jumpRequested = true;
+        if (matches(e.code, CONTROLS.evade)) s.evadeTriggered = true;
         if (matches(e.code, CONTROLS.wingLeft)) s.wingLTriggered = true;
         if (matches(e.code, CONTROLS.wingRight)) s.wingRTriggered = true;
         if (matches(e.code, CONTROLS.peck)) s.peckTriggered = true;
@@ -109,9 +111,7 @@ export function useInput(): MutableRefObject<InputState> {
     }
 
     function onBlur() {
-      // 포커스 잃으면 모든 키 해제 (stuck 방지)
       s.forward = s.back = s.left = s.right = false;
-      s.camLeft = s.camRight = false;
     }
 
     window.addEventListener('keydown', onKeyDown);

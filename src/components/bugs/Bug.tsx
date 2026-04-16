@@ -98,21 +98,32 @@ function renderBugBody(type: BugType, color: string) {
     case 'ladybug':
       return (
         <>
-          <ToonMesh color={color} position={[0, 0.25, 0]} outline={0.035}>
-            <sphereGeometry args={[0.38, 14, 12]} />
+          {/* 상단 반구 (돔) */}
+          <ToonMesh color={color} position={[0, 0.18, 0]} outline={0.035}>
+            <sphereGeometry args={[0.38, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
           </ToonMesh>
-          {/* 점박이 */}
+          {/* 반구 바닥면 덮개 */}
+          <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.38, 20]} />
+            <meshBasicMaterial color="#241a16" />
+          </mesh>
+          {/* 점박이 (돔 위에 얹기) */}
           {[
-            [0.15, 0.4, 0.15],
-            [-0.15, 0.4, -0.1],
-            [0.1, 0.4, -0.2],
-            [-0.12, 0.4, 0.2],
+            [0.15, 0.44, 0.1],
+            [-0.15, 0.44, -0.05],
+            [0.08, 0.48, -0.18],
+            [-0.12, 0.46, 0.18],
           ].map((p, i) => (
             <mesh key={i} position={p as [number, number, number]}>
               <sphereGeometry args={[0.05, 8, 6]} />
               <meshBasicMaterial color="#241a16" />
             </mesh>
           ))}
+          {/* 가운데 분할선 */}
+          <mesh position={[0, 0.56, 0]}>
+            <boxGeometry args={[0.02, 0.02, 0.74]} />
+            <meshBasicMaterial color="#241a16" />
+          </mesh>
         </>
       );
     case 'butterfly':

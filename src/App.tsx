@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import { Suspense, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import { Lighting } from '@/components/scene/Lighting';
 import { World } from '@/components/scene/World';
@@ -8,20 +8,48 @@ import { CameraRig } from '@/components/scene/CameraRig';
 import { ChickController } from '@/components/player/ChickController';
 import { BugSpawner } from '@/components/bugs/BugSpawner';
 import { Nest } from '@/components/nest/Nest';
+import { ParentBirds } from '@/components/world/ParentBirds';
 import { useInput } from '@/hooks/useInput';
+import { useIsTouch } from '@/hooks/useIsTouch';
 import { HUD } from '@/ui/HUD';
 import { StatusPanel } from '@/ui/StatusPanel';
 import { InventoryPanel } from '@/ui/InventoryPanel';
 import { NestPanel } from '@/ui/NestPanel';
+import { TopBanner } from '@/ui/TopBanner';
+import { BugLegend } from '@/ui/BugLegend';
+import { TitleOverlay } from '@/ui/TitleOverlay';
+import { EndingOverlay } from '@/ui/EndingOverlay';
+import { MobileControls } from '@/ui/MobileControls';
+import { useGameStore } from '@/store/gameStore';
+import { useNestStore } from '@/store/nestStore';
+
+const NEST_POS: [number, number, number] = [10, 0, 10];
+const TITLE_SPAWN: [number, number, number] = [8.2, 2, 11];
 
 export default function App() {
   const inputRef = useInput();
-  // 공유 ref: Chick 이 매 프레임 자기 위치를 여기로 쓰고, Camera/Nest 는 읽기 전용으로 참조
-  const playerPosRef = useRef(new Vector3(0, 2, 0));
-  // 공유 ref: Q/E 로 카메라가 쓰고, 플레이어 이동 벡터 변환에 읽음
-  const yawRef = useRef(Math.PI / 4);
-  // 공격 이벤트: ChickController 가 쓰고 BugSpawner 가 폴링
+  const playerPosRef = useRef(new Vector3(...TITLE_SPAWN));
   const attackEventRef = useRef<{ position: Vector3; time: number } | null>(null);
+  const isTouch = useIsTouch();
+
+  const phase = useGameStore((s) => s.phase);
+  const run = useGameStore((s) => s.run);
+
+  // 합성 완료 감지 → parentsReady 로 전이
+  useEffect(() => {
+    const unsub = useNestStore.subscribe(() => {
+      const cur = useGameStore.getState().phase;
+      if (cur !== 'playing') return;
+      if (useNestStore.getState().isAllBugsMaxed()) {
+        useGameStore.getState().setPhase('parentsReady');
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // 타이틀에서는 Chick 이 둥지 옆에서 잠자고, wakeup/playing 에서는 그 위치에서 시작
+  const sleeping = phase === 'title' || phase === 'wakeup';
+  const spawnAt: [number, number, number] = TITLE_SPAWN;
 
   return (
     <div className="relative h-full w-full">
@@ -32,26 +60,43 @@ export default function App() {
         <Suspense fallback={null}>
           <Physics gravity={[0, -18, 0]}>
             <World />
-            <Nest position={[10, 0, 10]} playerPosRef={playerPosRef} />
+            <Nest position={NEST_POS} playerPosRef={playerPosRef} />
             <BugSpawner attackEventRef={attackEventRef} playerPosRef={playerPosRef} />
+            <ParentBirds
+              nestPosition={NEST_POS}
+              playerPosRef={playerPosRef}
+              attackEventRef={attackEventRef}
+            />
             <ChickController
+              key={run}
               inputRef={inputRef}
-              yawRef={yawRef}
               positionRef={playerPosRef}
-              spawnAt={[0, 2, 0]}
+              spawnAt={spawnAt}
+              run={run}
+              sleeping={sleeping}
               onAttack={(_, position) => {
                 attackEventRef.current = { position: position.clone(), time: performance.now() };
               }}
             />
-            <CameraRig targetRef={playerPosRef} inputRef={inputRef} yawRef={yawRef} />
+            <CameraRig targetRef={playerPosRef} />
           </Physics>
         </Suspense>
       </Canvas>
 
+      {/* UI 레이어 */}
+      <TopBanner />
+      <BugLegend />
       <HUD />
       <StatusPanel />
       <InventoryPanel />
       <NestPanel />
+
+      {/* 페이즈 오버레이 */}
+      <TitleOverlay />
+      <EndingOverlay />
+
+      {/* 모바일 컨트롤 */}
+      {isTouch && <MobileControls inputRef={inputRef} />}
     </div>
   );
 }

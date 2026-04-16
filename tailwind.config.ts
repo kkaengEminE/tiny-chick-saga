@@ -23,6 +23,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ['"Baloo 2"', 'system-ui', 'sans-serif'],
+        script: ['Pacifico', 'cursive'],
       },
       boxShadow: {
         toon: '3px 3px 0 0 rgba(58,47,42,0.9)',

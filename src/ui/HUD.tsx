@@ -17,36 +17,42 @@ function Bar({ label, value, max, color }: { label: string; value: number; max: 
 }
 
 export function HUD() {
-  const { level, hp, hpMax, mp, mpMax, stamina, staminaMax, isRunning } = usePlayerStore();
+  const { level, hp, hpMax, mp, mpMax, stamina, staminaMax, xp, xpToNext, isRunning, poisonedUntil } =
+    usePlayerStore();
   const nestInRange = useGameStore((s) => s.nestInRange);
+  const phase = useGameStore((s) => s.phase);
+  const now = performance.now();
+  const poisoned = poisonedUntil > now;
+
+  // 타이틀/엔딩 중에는 숨김
+  if (phase !== 'playing' && phase !== 'parentsReady' && phase !== 'endingSpeech') return null;
 
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       {/* 좌상단 상태 바 */}
-      <div className="toon-card pointer-events-auto absolute left-4 top-4 flex flex-col gap-1.5 px-4 py-3">
+      <div className="toon-card pointer-events-auto absolute left-4 top-14 flex flex-col gap-1.5 px-4 py-3">
         <div className="flex items-center gap-2 pb-1 text-base font-extrabold">
           <span className="rounded-md bg-chick-yellow px-2 py-0.5 text-pastel-ink shadow-toon">Lv {level}</span>
-          <span className="text-pastel-ink/80">Tiny Chick</span>
         </div>
         <Bar label="HP" value={hp} max={hpMax} color="#ff6b6b" />
         <Bar label="MP" value={mp} max={mpMax} color="#6aa7ff" />
         <Bar label="STM" value={stamina} max={staminaMax} color="#6bcf7e" />
-        <div className="mt-1 text-xs text-pastel-ink/70">
-          현재: <b>{isRunning ? '달리기' : '걷기'}</b> · R로 토글
-        </div>
-      </div>
-
-      {/* 우상단 조작 힌트 */}
-      <div className="toon-card pointer-events-auto absolute right-4 top-4 px-4 py-3 text-xs leading-5">
-        <div><b>WASD</b> 이동 · <b>Space</b> 점프 · <b>R</b> 걷기/달리기</div>
-        <div><b>Q / E</b> 카메라 회전</div>
-        <div><b>J / L</b> 날개 · <b>K</b> 부리 찍기</div>
-        <div><b>C</b> 스탯 · <b>I</b> 인벤토리 · <b>ESC</b> 닫기</div>
+        <Bar label="EXP" value={xp} max={xpToNext} color="#fcd34d" />
+        {(poisoned || isRunning) && (
+          <div className="mt-1 text-xs">
+            {poisoned && (
+              <span className="mr-2 rounded bg-purple-500 px-1.5 py-0.5 font-bold text-white">독</span>
+            )}
+            {isRunning && (
+              <span className="font-bold text-pastel-ink/80">달리는 중 · R로 걷기</span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 둥지 안내 토스트 */}
-      {nestInRange && (
-        <div className="toon-card pointer-events-auto absolute bottom-8 left-1/2 -translate-x-1/2 px-6 py-2 text-sm font-bold">
+      {nestInRange && phase === 'playing' && (
+        <div className="toon-card pointer-events-auto absolute bottom-28 left-1/2 -translate-x-1/2 px-6 py-2 text-sm font-bold sm:bottom-8">
           <kbd className="rounded bg-chick-yellow px-2 py-0.5 text-pastel-ink shadow-toon">F</kbd> 눌러 둥지 열기
         </div>
       )}

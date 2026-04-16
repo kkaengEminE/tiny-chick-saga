@@ -70,10 +70,16 @@ export function BugSpawner({ attackEventRef }: BugSpawnerProps) {
             return true;
           });
           if (hit.length > 0) {
+            const invStore = useInventoryStore.getState();
+            const pStore = usePlayerStore.getState();
             for (const b of hit) {
-              const added = useInventoryStore.getState().addBug(b.type, 1, 1);
+              const added = invStore.addBug(b.type, 1, 1);
               if (added > 0) {
-                usePlayerStore.getState().gainXp(2);
+                pStore.gainXp(2);
+                pStore.heal(3); // 벌레 섭취 HP 회복
+                if (b.type === 'spider' && Math.random() < 0.25) {
+                  pStore.applyPoison(4);
+                }
               }
             }
           }

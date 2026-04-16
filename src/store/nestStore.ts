@@ -7,6 +7,7 @@ import {
   type Rarity,
 } from '@/types/game';
 import { CRAFT_REQUIRED } from '@/config/crafting';
+import { ALL_BUG_TYPES } from '@/config/bugs';
 
 interface NestState {
   /** 둥지 보관함 — 슬롯 수가 유동적. 필요 시 확장 */
@@ -16,7 +17,10 @@ interface NestState {
   countOf: (bugType: BugType, rarity: Rarity) => number;
   /** 보관함 내에서 동일 (bugType, rarity) 를 CRAFT_REQUIRED 개 소비해 rarity+1 1개 생성 */
   craft: (bugType: BugType, rarity: Rarity) => boolean;
+  /** 모든 종이 MAX_RARITY 슬롯을 적어도 1개 가지는가 */
+  isAllBugsMaxed: () => boolean;
   clear: () => void;
+  reset: () => void;
 }
 
 function mergeInto(storage: InventorySlot[], bugType: BugType, rarity: Rarity, count: number): InventorySlot[] {
@@ -83,5 +87,13 @@ export const useNestStore = create<NestState>((set, get) => ({
     return true;
   },
 
+  isAllBugsMaxed: () => {
+    const storage = get().storage;
+    return ALL_BUG_TYPES.every((t) =>
+      storage.some((s) => s.bugType === t && s.rarity === MAX_RARITY && s.count > 0),
+    );
+  },
+
   clear: () => set({ storage: [] }),
+  reset: () => set({ storage: [] }),
 }));

@@ -43,4 +43,4 @@ export const ALL_BUG_TYPES: BugType[] = Object.keys(BUG_DEFS) as BugType[];
 
 export const SPAWN_COUNT = 20;
 export const SPAWN_AREA = 28; // 월드 범위 반경
-export const PICKUP_RADIUS = 1.3; // 공격/근접 시 수집 판정
+export const PICKUP_RADIUS = 1.9; // 공격/근접 시 수집 판정 (보이는 것보다 넓게)

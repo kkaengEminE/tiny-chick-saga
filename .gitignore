@@ -26,3 +26,7 @@ pnpm-debug.log*
 
 # Claude
 .claude
+tsconfig.tsbuildinfo
+tsconfig.node.tsbuildinfo
+vite.config.js
+vite.config.d.ts

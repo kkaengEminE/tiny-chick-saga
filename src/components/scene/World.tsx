@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { RigidBody } from '@react-three/rapier';
 import { ToonMesh } from '@/components/scene/ToonMesh';
+import { LabelBillboard } from '@/components/world/LabelBillboard';
 
 const TREES: { position: [number, number, number]; scale: number; hue: string }[] = [
   { position: [6, 0, 4], scale: 1.1, hue: '#6fbf6a' },
@@ -35,15 +36,19 @@ function Tree({ position, scale, hue }: (typeof TREES)[number]) {
       <ToonMesh color={hue} position={[-0.5, 1.55, -0.3]} outline={0.045}>
         <sphereGeometry args={[0.65, 12, 10]} />
       </ToonMesh>
+      <LabelBillboard text="나무" position={[0, 3.2, 0]} />
     </group>
   );
 }
 
 function Stone({ position, scale }: (typeof STONES)[number]) {
   return (
-    <ToonMesh color="#b6b1a9" position={position} scale={scale} outline={0.04}>
-      <dodecahedronGeometry args={[0.5, 0]} />
-    </ToonMesh>
+    <group position={position} scale={scale}>
+      <ToonMesh color="#b6b1a9" outline={0.04}>
+        <dodecahedronGeometry args={[0.5, 0]} />
+      </ToonMesh>
+      <LabelBillboard text="돌" position={[0, 1.2, 0]} />
+    </group>
   );
 }
 

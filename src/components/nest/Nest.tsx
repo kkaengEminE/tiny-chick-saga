@@ -4,6 +4,7 @@ import { useRef, type MutableRefObject } from 'react';
 import { Vector3 } from 'three';
 import { ToonMesh } from '@/components/scene/ToonMesh';
 import { useGameStore } from '@/store/gameStore';
+import { LabelBillboard } from '@/components/world/LabelBillboard';
 
 interface NestProps {
   position: [number, number, number];
@@ -50,6 +51,7 @@ export function Nest({ position, playerPosRef, radius = 2.5 }: NestProps) {
           <sphereGeometry args={[0.22, 14, 10]} />
         </ToonMesh>
       ))}
+      <LabelBillboard text="둥지" position={[0, 2.0, 0]} />
     </group>
   );
 }
