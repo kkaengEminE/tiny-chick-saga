@@ -3,11 +3,13 @@ import { useRef } from 'react';
 import type { Mesh } from 'three';
 import { useGameStore } from '@/store/gameStore';
 
-const DURATION_MS = 800;
+// 콧방울 1회 주기 (ms)
+const BUBBLE_MS = 700;
+// 총 2회 반복 후 깨기
+const TOTAL_MS = BUBBLE_MS * 2 + 200;
 
 /**
- * 웨이크업 페이즈에서 부리 끝에 콧방울 버블이 생겼다 터지는 효과.
- * 동시에 gameStore 가 애니 종료 시각에 'playing' 으로 전환하도록 측정.
+ * 웨이크업 페이즈에서 부리 끝에 콧방울 버블이 2번 부풀었다 터지는 효과.
  */
 export function WakeFx() {
   const m = useRef<Mesh>(null);
@@ -19,19 +21,22 @@ export function WakeFx() {
       mesh.visible = false;
       return;
     }
-    mesh.visible = true;
     const elapsed = performance.now() - wakeStartedAt;
-    const progress = Math.min(1, elapsed / DURATION_MS);
-    // 0→0.5: 부풀기, 0.5→1: 터짐
-    let scale = 0;
-    if (progress < 0.5) scale = (progress / 0.5) * 1.2;
-    else scale = Math.max(0, 1.6 * (1 - (progress - 0.5) / 0.5));
-    mesh.scale.setScalar(scale * 0.13);
-    // 부리 끝 위치
-    mesh.position.set(0, 1.0, 0.55);
-    if (progress >= 1) {
+    if (elapsed >= TOTAL_MS) {
+      mesh.visible = false;
       setPhase('playing');
+      return;
     }
+    mesh.visible = true;
+    // 현재 어떤 버블 주기인지 계산 (0번째, 1번째)
+    const cycleT = elapsed % BUBBLE_MS;
+    const p = Math.min(1, cycleT / BUBBLE_MS);
+    // 0→0.45: 부풀기, 0.45→1: 터짐
+    let scale = 0;
+    if (p < 0.45) scale = (p / 0.45) * 1.3;
+    else scale = Math.max(0, 1.5 * (1 - (p - 0.45) / 0.55));
+    mesh.scale.setScalar(scale * 0.13);
+    mesh.position.set(0, 1.0, 0.55);
   });
   return (
     <mesh ref={m} visible={false}>

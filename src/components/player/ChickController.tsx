@@ -211,18 +211,18 @@ export function ChickController({
       if (atk.kind === 'wingL' && wingLRef.current) {
         const w = wingLRef.current;
         if (progress < 0.5) {
-          // Phase 1: 뻗기
+          // Phase 1: 길게 뻗기
           const p1 = progress / 0.5;
-          w.position.z = p1 * 0.35;
-          w.scale.z = 1 + p1 * 0.8;
+          w.position.z = p1 * 0.55;
+          w.scale.z = 1 + p1 * 2.0;
           w.rotation.y = 0;
           w.rotation.z = Math.PI / 2 - p1 * 0.3;
         } else {
           // Phase 2: 시계 방향 스핀 (위에서 볼 때)
           const p2 = (progress - 0.5) / 0.5;
-          w.position.z = 0.35;
-          w.scale.z = 1.8;
-          w.rotation.y = -Math.PI * p2; // 시계
+          w.position.z = 0.55;
+          w.scale.z = 3.0;
+          w.rotation.y = -Math.PI * p2;
           w.rotation.z = Math.PI / 2 - 0.3;
         }
       }
@@ -230,15 +230,15 @@ export function ChickController({
         const w = wingRRef.current;
         if (progress < 0.5) {
           const p1 = progress / 0.5;
-          w.position.z = p1 * 0.35;
-          w.scale.z = 1 + p1 * 0.8;
+          w.position.z = p1 * 0.55;
+          w.scale.z = 1 + p1 * 2.0;
           w.rotation.y = 0;
           w.rotation.z = -Math.PI / 2 + p1 * 0.3;
         } else {
           const p2 = (progress - 0.5) / 0.5;
-          w.position.z = 0.35;
-          w.scale.z = 1.8;
-          w.rotation.y = Math.PI * p2; // 반시계
+          w.position.z = 0.55;
+          w.scale.z = 3.0;
+          w.rotation.y = Math.PI * p2;
           w.rotation.z = -Math.PI / 2 + 0.3;
         }
       }
